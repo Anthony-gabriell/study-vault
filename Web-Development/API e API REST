@@ -1,0 +1,91 @@
+# 📌 API e API REST
+
+## Em uma frase
+API então define como os softwares vão se comunicar entre si e transacionar informações de forma clara. Um pergunta e outro responde.
+
+API REST é uma padronização de conversa, precisa existir um padrão para comunicação entre softwares, esse padrão é definido pela API REST.
+
+## Analogia
+API — É como se eu fosse engenheiro civil no Brasil e quisesse construir um prédio na Inglaterra. Eu teria que perguntar as normas e as diretrizes inglesas para construir, porém ao invés de fazer toda a faculdade de novo eu só pergunto o essencial.
+
+API REST — É a norma, ABNT ou 6118, é ela que estabelece exatamente como aquela API vai funcionar e como ela vai seguir.
+
+## Não confundir com
+Não confundir API com API KEY — API é o contrato, API key é a credencial para ler o contrato.
+
+Não confundir API REST com RPC — REST deixa claro que é uma requisição de rede, RPC tenta fingir que é uma função local no meu código.
+
+## Exemplo mínimo
+API — Módulo math é uma API: quando chamamos math.sqrt() o Python está chamando a interface da API e retornando o resultado.
+
+API REST — O mesmo para consultar valores reais da bolsa: uso chamada de API disponibilizada pela Binance, não preciso saber quanto é o valor do Bitcoin e ir alterar no código, a API busca direto no portal o valor atualizado. Meu código envia GET valor bitcoin...
+
+## Quando usar / Quando não usar
+Em API em si não existe restrição de uso. A restrição fica por conta do estilo, ou seja, estilo REST ou RPC não devem ser usados quando meu sistema exigir uma performance extrema ou a latência da rede for um problema.
+
+Em sistemas baseados em requisições, a comunicação é síncrona, ou seja, se o destino estiver fora do ar o remetente travará e tentará reiniciar causando demora e time-out. É como se o cliente não estivesse em casa para receber o serviço, e o Sedex só consiga entregar o próximo se esse receber, ou seja, trava e a fila não continua, os outros clientes não recebem...
+
+Alternativas: passagem de mensagem assíncrona ou log de eventos com Kafka, eles agem como um buffer e permitem que o sistema continue funcionando mesmo sem partes.
+
+Em sistemas de muitos dados, pode travar; nesse caso, pipeline de dados é melhor.
+
+Quando as solicitações exigem protocolos binários, REST e JSON podem ser custo desnecessário em servidores cuja interface entre si é binária.
+
+Necessidade de operação offline, ou problema de latência na rede: podemos usar edge interface, processar no dispositivo do usuário.
+
+Se as atualizações podem ser feitas a cada X tempo, não tem necessidade de API online.
+
+E o principal: simplicidade extrema e prototipagem. Construir API completa de API REST para scripts simples e ferramentas locais é considerado overengineering. Eu consigo resolver com banco de dados relacional e código para manter minha aplicação, ou uma biblioteca local — não precisa reinventar a roda criando camadas de API.
+
+---
+#### 1. "API REST é uma padronização"
+
+**Mais preciso:** REST é um **estilo arquitetural**, não um padrão formal. Foi proposto por Roy Fielding na tese de doutorado dele em 2000 como um **conjunto de restrições** (stateless, client-server, cache, interface uniforme, sistema em camadas, code-on-demand).
+
+Diferença prática:
+
+- **Padrão (ex: HTTP, JSON):** especificação formal com RFC. Quebrar = não funciona.
+- **Estilo (ex: REST):** conjunto de princípios. Quebrar = ninguém te processa, sua API funciona, mas você perde os benefícios do estilo.
+
+> [!info] Ajuste de analogia Sua analogia ABNT/6118 funciona pra **padrão**. Pra **estilo REST**, uma analogia melhor seria "código de boas práticas de arquitetura" — algo que arquitetos seguem porque dá bons resultados, não porque a polícia vai prender.
+
+#### 2. "Comunicação síncrona → remetente trava e tenta reiniciar"
+
+A intuição está certa, **o mecanismo não**.
+
+Síncrono significa **acoplamento temporal**: o cliente fica esperando a resposta antes de prosseguir. Mas:
+
+- O cliente **não trava infinitamente** — tem timeout (geralmente 30s, configurável).
+- O cliente **não fica tentando reiniciar sozinho** — quem decide retry é o código do cliente.
+- O **servidor não fica preso** atendendo um cliente lento — atende outros em paralelo.
+
+O problema real do REST síncrono é: **o cliente precisa esperar**. Se a resposta demora ou falha, a experiência do cliente degrada. Em sistemas com muita dependência em cadeia (serviço A → B → C → D), uma falha em D bloqueia todo mundo até o timeout.
+
+#### 3. Analogia do Sedex
+
+A analogia sugere que o servidor fica **preso** atendendo um cliente ruim e os outros esperando na fila. **Isso não é como HTTP funciona.** Servidor moderno (FastAPI, Express, Spring) atende milhares de clientes em paralelo via threads ou async.
+
+> [!tip] Analogia melhor Imagina um restaurante onde **cada garçom atende uma mesa por vez, até o cliente terminar**. Se um cliente demora 1h, **aquele garçom** fica preso, mas os outros 20 garçons continuam atendendo. Se você quiser escalar, contrata mais garçons (workers/threads).
+
+#### 4. "REST não deve ser usado quando latência da rede é problema"
+
+Aqui há uma confusão sutil. **A latência da rede é problema pra qualquer protocolo de rede**, não só REST. A questão real é:
+
+- REST + HTTP/1.1 + JSON: ~1–2KB de overhead por request, parsing de texto.
+- gRPC + HTTP/2 + Protobuf: ~100 bytes de overhead, parsing binário.
+
+Em chamadas internas de microsserviços onde isso multiplica por milhões de vezes/dia, a diferença vira custo de servidor e latência cumulativa. **Mas pra API pública consumida por front-end ou app mobile, REST é quase sempre a escolha certa.**
+
+#### 5. "Edge interface"
+
+Você quis dizer **edge computing** / **client-side processing**. O conceito existe, mas a frase ficou nebulosa. Esclarecendo:
+
+- **Edge computing:** processar perto do usuário (CDN, dispositivos IoT) pra reduzir latência.
+- **Client-side processing:** processar no dispositivo do usuário (browser, app) pra funcionar offline.
+
+REST continua sendo usado nos dois casos — apenas com cache + sync diferido.
+
+
+```
+ConceitoEm uma frase**HATEOAS**Princípio mais restrito do REST puro. Quase ninguém usa de verdade.**GraphQL**Alternativa ao REST onde o cliente escolhe o que quer receber.**WebSocket**Conexão bidirecional persistente — chat, real-time.**gRPC**RPC moderno, binário, performático. Comum entre microsserviços.**Idempotência**GET, PUT, DELETE são idempotentes; POST não é. Crucial pra retry seguro.**CORS**Política de segurança do browser que vai te dar dor de cabeça em produção.
+```

@@ -1,0 +1,43 @@
+# study-vault 🏛️
+
+A lifelong learning repository dedicated to archiving plain text notes, cheat sheets, and insights gathered throughout my career.
+
+The philosophy behind this repository is **simplicity and portability**. By using plain text formats (`.txt`, `.md`), the knowledge remains software-agnostic, lightweight, fast to search, and permanently accessible.
+
+---
+
+## 🗺️ Repository Structure
+
+The archive is organized categorically by domain. Below is the conceptual map of the topics covered:
+
+```text
+study-vault/
+│
+├── 🎯 Computer-Science-Fundamentals/
+│   ├── algorithms.txt
+│   ├── data-structures.txt
+│   └── design-patterns.md
+│
+├── 💻 Programming-Languages/
+│   ├── python-notes.txt
+│   ├── javascript-ecosystem.txt
+│   └── go-runtime.md
+│
+├── 🌐 Web-Development/
+│   ├── frontend-architecture.txt
+│   ├── backend-api-design.txt
+│   └── security-best-practices.txt
+│
+├── 🗄️ Databases-Data-Storage/
+│   ├── sql-optimization.txt
+│   ├── nosql-modeling.txt
+│   └── caching-strategies.md
+│
+├── 🚀 DevOps-Infrastructure/
+│   ├── docker-cheatsheet.txt
+│   ├── linux-commands.txt
+│   └── ci-cd-pipelines.md
+│
+└── 💼 Soft-Skills-Methodologies/
+    ├── agile-scrum.txt
+    └── system-design-thinking.txt
